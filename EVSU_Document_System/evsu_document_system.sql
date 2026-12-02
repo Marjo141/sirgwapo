@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 02, 2026 at 07:04 AM
+-- Generation Time: Dec 02, 2026 at 09:56 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -35,7 +35,8 @@ CREATE TABLE `document_requests` (
   `document_type_id` int(11) NOT NULL,
   `purpose` text NOT NULL,
   `request_date` date NOT NULL,
-  `status` enum('Pending','Processing','Ready for Release','Released') DEFAULT 'Pending',
+  `status` enum('Pending','Processing','Ready for Release','Released','Rejected') DEFAULT 'Pending',
+  `rejection_reason` text DEFAULT NULL,
   `release_date` date DEFAULT NULL,
   `processed_by` int(11) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
@@ -45,13 +46,9 @@ CREATE TABLE `document_requests` (
 -- Dumping data for table `document_requests`
 --
 
-INSERT INTO `document_requests` (`request_id`, `request_number`, `submission_token`, `user_id`, `document_type_id`, `purpose`, `request_date`, `status`, `release_date`, `processed_by`, `created_at`) VALUES
-(1, 'REQ-2026-000001', NULL, 2, 4, 'dd', '2026-11-27', 'Ready for Release', NULL, 1, '2026-11-27 07:49:49'),
-(2, 'REQ-2026-000002', NULL, 3, 2, 'dqwdwd', '2026-11-27', 'Released', '2026-11-27', 1, '2026-11-27 10:09:24'),
-(3, 'REQ-2026-000003', '72fb56b195e5fb5dd7350affa365f6ab41604d93f533a16883f30671206c285c', 3, 4, 'uyjth', '2026-11-27', 'Pending', NULL, NULL, '2026-11-27 10:58:13'),
-(4, 'REQ-2026-000004', '0aa2a767a864dd2c84f7f6991f5dc56fb270509ba1bb42c7a0a369b6f5c3d77f', 3, 3, 'for scholarship', '2026-11-29', 'Released', '2026-12-02', 1, '2026-11-29 11:28:49'),
-(5, 'REQ-2026-000005', '61f09b439c330d4b0244eb5ff4727382ffa3fdab6d9798a151362a67c5e49013', 3, 4, 'bnjhbhjvhv', '2026-12-02', 'Ready for Release', NULL, 1, '2026-12-02 01:28:59'),
-(6, 'REQ-2026-000006', '1d38d3e8ba60a6f3cb194ac62a846d551c7ea7cc82bec04c1737708b0f3064a4', 2, 5, 'frgergfer', '2026-12-02', 'Ready for Release', NULL, 1, '2026-12-02 02:35:15');
+INSERT INTO `document_requests` (`request_id`, `request_number`, `submission_token`, `user_id`, `document_type_id`, `purpose`, `request_date`, `status`, `rejection_reason`, `release_date`, `processed_by`, `created_at`) VALUES
+(11, 'REQ-2026-000011', '53607cfc7c092d15c9dd359066146afb668406482110916d086fd737b08c5153', 6, 4, 'for scholar', '2026-12-02', 'Rejected', 'Request Does Not Meet Requirements', NULL, 7, '2026-12-02 08:39:23'),
+(12, 'REQ-2026-000012', '5ab34239319f50bd3a1c87c1a78ef9a53d1223b60455fc8e49164b7429e6ebb7', 6, 5, 'jasdijfasfasf', '2026-12-02', 'Released', NULL, '2026-12-02', 7, '2026-12-02 08:43:23');
 
 -- --------------------------------------------------------
 
@@ -94,14 +91,6 @@ CREATE TABLE `report_history` (
   `generated_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `report_history`
---
-
-INSERT INTO `report_history` (`report_id`, `generated_by`, `generated_by_name`, `start_date`, `end_date`, `status_filter`, `record_count`, `generated_at`) VALUES
-(1, 1, 'jomar', '2026-11-01', '2026-11-27', NULL, 1, '2026-11-27 09:53:46'),
-(2, 1, 'jomar', '2026-11-01', '2026-11-27', NULL, 1, '2026-11-27 09:54:11');
-
 -- --------------------------------------------------------
 
 --
@@ -121,13 +110,41 @@ CREATE TABLE `report_history_items` (
   `release_date` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- --------------------------------------------------------
+
 --
--- Dumping data for table `report_history_items`
+-- Table structure for table `student_notifications`
 --
 
-INSERT INTO `report_history_items` (`report_item_id`, `report_id`, `row_number`, `request_number`, `student_id`, `student_name`, `document_name`, `request_date`, `status`, `release_date`) VALUES
-(1, 1, 1, 'REQ-2026-000001', '2024-30407', 'Permangil, Jomar N.', 'Certificate of Grades', '2026-11-27', 'Processing', NULL),
-(2, 2, 1, 'REQ-2026-000001', '2024-30407', 'Permangil, Jomar N.', 'Certificate of Grades', '2026-11-27', 'Processing', NULL);
+CREATE TABLE `student_notifications` (
+  `notification_id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `request_id` int(11) NOT NULL,
+  `message` text NOT NULL,
+  `rejection_reason` text DEFAULT NULL,
+  `previous_status` varchar(30) DEFAULT NULL,
+  `new_status` varchar(30) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `read_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `student_notifications`
+--
+
+INSERT INTO `student_notifications` (`notification_id`, `user_id`, `request_id`, `message`, `rejection_reason`, `previous_status`, `new_status`, `created_at`, `read_at`) VALUES
+(6, 6, 11, 'Your document request has been submitted successfully. Your request is currently pending and waiting for review by the Registrar\'s Office.', NULL, NULL, 'Pending', '2026-12-02 08:39:23', NULL),
+(7, 7, 11, 'Your document request has been submitted successfully. Your request is currently pending and waiting for review by the Registrar\'s Office.', NULL, NULL, 'Pending', '2026-12-02 08:39:23', NULL),
+(8, 6, 11, 'Your document request has been rejected. Please check the reason for rejection or contact the Registrar\'s Office for further assistance.', 'Request Does Not Meet Requirements', 'Pending', 'Rejected', '2026-12-02 08:41:53', NULL),
+(9, 7, 11, 'Your document request has been rejected. Please check the reason for rejection or contact the Registrar\'s Office for further assistance.', 'Request Does Not Meet Requirements', 'Pending', 'Rejected', '2026-12-02 08:41:53', NULL),
+(10, 6, 12, 'Your document request has been submitted successfully. Your request is currently pending and waiting for review by the Registrar\'s Office.', NULL, NULL, 'Pending', '2026-12-02 08:43:23', NULL),
+(11, 7, 12, 'Your document request has been submitted successfully. Your request is currently pending and waiting for review by the Registrar\'s Office.', NULL, NULL, 'Pending', '2026-12-02 08:43:23', NULL),
+(12, 6, 12, 'Your document request is now being processed. The Registrar\'s Office is currently preparing your requested document.', NULL, 'Pending', 'Processing', '2026-12-02 08:43:59', NULL),
+(13, 7, 12, 'Your document request is now being processed. The Registrar\'s Office is currently preparing your requested document.', NULL, 'Pending', 'Processing', '2026-12-02 08:43:59', NULL),
+(14, 6, 12, 'Your requested document is ready for release. Please proceed to the EVSU Registrar\'s Office to claim your document and settle the required payment. Kindly bring your valid ID and any necessary requirements.', NULL, 'Processing', 'Ready for Release', '2026-12-02 08:44:44', NULL),
+(15, 7, 12, 'Your requested document is ready for release. Please proceed to the EVSU Registrar\'s Office to claim your document and settle the required payment. Kindly bring your valid ID and any necessary requirements.', NULL, 'Processing', 'Ready for Release', '2026-12-02 08:44:44', NULL),
+(16, 6, 12, 'Your requested document has been released. Your document request has been completed. Thank you for using the EVSU Student Document Request and Tracking System.', NULL, 'Ready for Release', 'Released', '2026-12-02 08:45:54', NULL),
+(17, 7, 12, 'Your requested document has been released. Your document request has been completed. Thank you for using the EVSU Student Document Request and Tracking System.', NULL, 'Ready for Release', 'Released', '2026-12-02 08:45:54', NULL);
 
 -- --------------------------------------------------------
 
@@ -150,9 +167,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`user_id`, `student_id`, `full_name`, `email`, `password`, `role`, `created_at`) VALUES
-(1, NULL, 'jomar', 'jomarpermangil29@gmail.com', '$2y$10$rZBlkv5gLAqGIbOoNE32xelKRuxKDD1T9u8Jv3P/cJge/vurrq51S', 'registrar', '2026-11-27 07:21:32'),
-(2, '2024-30407', 'Permangil, Jomar N.', 'jomar@gmail.com', '$2y$10$73TLepplxgnrNWLctmzckeGgiKKxquFRPXduP8C25Ks1UzjhcyGtC', 'student', '2026-11-27 07:27:11'),
-(3, '2024-32657', 'Mag-usaras, Angel S.', 'angel@gmail.com', '$2y$10$wEYYYt6GCPfjS0dMUUx1JOYhXYAHryz/mbjjiwLOEeEDrhDyol63e', 'student', '2026-11-27 10:08:52');
+(6, '2024-30407', 'permangil, jomar N.', 'jomar.permangil@evsu.edu.ph', '$2y$10$Zvxv89syEjZKMNNW6VsHKuScFwncpyIJn0wK46aD27BoQ.e2MmCXG', 'student', '2026-12-02 08:11:00'),
+(7, NULL, 'Mag-usara, Angel Kristine S.', 'angelkristine.magusara@evsu.edu.ph', '$2y$10$s1ghjgi6N2tjwyLRwbpZF.k9ayfX9cGbx76v6dlqVTBZ5anMod/12', 'registrar', '2026-12-02 08:38:41');
 
 --
 -- Indexes for dumped tables
@@ -194,6 +210,14 @@ ALTER TABLE `report_history_items`
   ADD KEY `idx_report_history_items_report` (`report_id`);
 
 --
+-- Indexes for table `student_notifications`
+--
+ALTER TABLE `student_notifications`
+  ADD PRIMARY KEY (`notification_id`),
+  ADD KEY `idx_student_notifications_user_unread` (`user_id`,`read_at`,`created_at`),
+  ADD KEY `idx_student_notifications_request` (`request_id`);
+
+--
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
@@ -209,7 +233,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `document_requests`
 --
 ALTER TABLE `document_requests`
-  MODIFY `request_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `request_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `document_types`
@@ -221,19 +245,25 @@ ALTER TABLE `document_types`
 -- AUTO_INCREMENT for table `report_history`
 --
 ALTER TABLE `report_history`
-  MODIFY `report_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `report_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `report_history_items`
 --
 ALTER TABLE `report_history_items`
-  MODIFY `report_item_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `report_item_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `student_notifications`
+--
+ALTER TABLE `student_notifications`
+  MODIFY `notification_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- Constraints for dumped tables
@@ -258,6 +288,13 @@ ALTER TABLE `report_history`
 --
 ALTER TABLE `report_history_items`
   ADD CONSTRAINT `fk_report_history_items_report` FOREIGN KEY (`report_id`) REFERENCES `report_history` (`report_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_notifications`
+--
+ALTER TABLE `student_notifications`
+  ADD CONSTRAINT `fk_student_notifications_request` FOREIGN KEY (`request_id`) REFERENCES `document_requests` (`request_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_student_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
